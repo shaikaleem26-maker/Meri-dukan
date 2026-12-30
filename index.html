@@ -1,0 +1,11 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Meri Dukan</title><style>body{font-family:sans-serif;background:#f2f2f2;padding:15px}h1{text-align:center}button{width:100%;padding:14px;margin:6px 0;border:0;border-radius:10px;font-size:17px;background:#111;color:#fff}input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px;box-sizing:border-box}.card{background:#fff;padding:15px;border-radius:15px;margin-bottom:12px}.green{background:#16a34a}.blue{background:#2563eb}.orange{background:#ea580c}</style></head><body>
+<h1>🏪 Meri Dukan</h1>
+<div class="card"><button onclick="show('cust')">👤 Customer Entry</button><button class="green" onclick="show('supp')">🚚 Supplier Entry</button><button class="blue" onclick="show('item')">📦 Item Entry</button><button class="orange" onclick="show('udhari')">💰 Udhari Entry</button></div>
+<div id="box"></div><p id="msg"></p>
+<script>
+const URL="https://script.google.com/macros/s/AKfycbwBrTGdiqbcx_YqZ81eUPFESQFvXcRB81YtvYtwAAtGC_o6_u-VcKYJTzhIQsonKNcg/exec";
+function show(t){
+let h="";
+if(t=='cust')h=`<div class=card><h3>Customer</h3><input id=n placeholder="Customer Name"><input id=p placeholder="Phone"><textarea id=nt placeholder="Notes"></textarea><button onclick="send('Customer')">Save Customer</button></div>`;
+if(t=='supp')h=`<div class=card><h3>Supplier</h3><input id=n placeholder="Supplier Name"><input id=p placeholder="Phone"><textarea id=nt placeholder="Notes"></textarea><button onclick="send('Supplier')">Save Supplier</button></div>`;
+if(t=='item')h=`<div class=card><h3>Item</h3><input id=n placeholder="Item Name"><input id=p placeholder="Rate" type
