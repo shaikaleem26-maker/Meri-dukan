@@ -1,11 +1,17 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Meri Dukan</title><style>body{font-family:sans-serif;background:#f2f2f2;padding:15px}h1{text-align:center}button{width:100%;padding:14px;margin:6px 0;border:0;border-radius:10px;font-size:17px;background:#111;color:#fff}input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px;box-sizing:border-box}.card{background:#fff;padding:15px;border-radius:15px;margin-bottom:12px}.green{background:#16a34a}.blue{background:#2563eb}.orange{background:#ea580c}</style></head><body>
-<h1>🏪 Meri Dukan</h1>
-<div class="card"><button onclick="show('cust')">👤 Customer Entry</button><button class="green" onclick="show('supp')">🚚 Supplier Entry</button><button class="blue" onclick="show('item')">📦 Item Entry</button><button class="orange" onclick="show('udhari')">💰 Udhari Entry</button></div>
-<div id="box"></div><p id="msg"></p>
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hamari Dukan</title><style>body{font-family:sans-serif;background:#f2f2f2;padding:15px}h1{text-align:center;font-size:28px}button{width:100%;padding:16px;margin:8px 0;border:0;border-radius:12px;font-size:19px;background:#111;color:#fff}input,textarea{width:100%;padding:13px;margin:7px 0;border:1px solid #ccc;border-radius:10px;font-size:17px;box-sizing:border-box}.card{background:#fff;padding:16px;border-radius:15px}</style></head><body>
+<h1>🏪 Hamari Dukan</h1>
+<div class="card">
+<button onclick="showGrower()">🌾 Grower Entry</button>
+<button onclick="showBuyer()" style="background:#16a34a">🛒 Buyer Entry</button>
+<button onclick="showItem()" style="background:#2563eb">📦 Item Entry</button>
+<button onclick="showUdhari()" style="background:#ea580c">💰 Udhari Entry</button>
+</div><br><div id="box" class="card"></div><p id="msg"></p>
 <script>
-const URL="https://script.google.com/macros/s/AKfycbwBrTGdiqbcx_YqZ81eUPFESQFvXcRB81YtvYtwAAtGC_o6_u-VcKYJTzhIQsonKNcg/exec";
-function show(t){
-let h="";
-if(t=='cust')h=`<div class=card><h3>Customer</h3><input id=n placeholder="Customer Name"><input id=p placeholder="Phone"><textarea id=nt placeholder="Notes"></textarea><button onclick="send('Customer')">Save Customer</button></div>`;
-if(t=='supp')h=`<div class=card><h3>Supplier</h3><input id=n placeholder="Supplier Name"><input id=p placeholder="Phone"><textarea id=nt placeholder="Notes"></textarea><button onclick="send('Supplier')">Save Supplier</button></div>`;
-if(t=='item')h=`<div class=card><h3>Item</h3><input id=n placeholder="Item Name"><input id=p placeholder="Rate" type
+var URL="https://script.google.com/macros/s/AKfycbwBrTGdiqbcx_YqZ81eUPFESQFvXcRB81YtvYtwAAtGC_o6_u-VcKYJTzhIQsonKNcg/exec";
+function showGrower(){document.getElementById('box').innerHTML='<h3>Grower Entry</h3><input id=n placeholder="Grower Name"><input id=p placeholder="Phone"><textarea id=nt placeholder="Notes"></textarea><button onclick="send(\'Grower\')">Save Grower</button>';}
+function showBuyer(){document.getElementById('box').innerHTML='<h3>Buyer Entry</h3><input id=n placeholder="Buyer Name"><input id=p placeholder="Phone"><textarea id=nt placeholder="Notes"></textarea><button onclick="send(\'Buyer\')">Save Buyer</button>';}
+function showItem(){document.getElementById('box').innerHTML='<h3>Item Entry</h3><input id=n placeholder="Item Name"><input id=p placeholder="Rate" type=number><input id=q placeholder="Qty" type=number><textarea id=nt placeholder="Notes"></textarea><button onclick="send(\'Item\')">Save Item</button>';}
+function showUdhari(){document.getElementById('box').innerHTML='<h3>Udhari Entry</h3><input id=n placeholder="Kiska Udhari?"><input id=p placeholder="Phone"><input id=it placeholder="Item"><input id=q placeholder="Qty" type=number><input id=r placeholder="Rate" type=number><textarea id=nt placeholder="Notes"></textarea><button onclick="send(\'Udhari\')">Save Udhari</button>';}
+function send(type){var n=document.getElementById('n').value;var p=document.getElementById('p').value;var it=document.getElementById('it')?document.getElementById('it').value:"";var q=document.getElementById('q')?document.getElementById('q').value:"";var r=document.getElementById('r')?document.getElementById('r').value:"";var nt=document.getElementById('nt').value;document.getElementById('msg').innerText='Saving...';var amt=(q*r)||"";fetch(URL,{method:'POST',mode:'no-cors',body:JSON.stringify({type:type,name:n,phone:p,item:it,qty:q,rate:r,amount:amt,notes:nt})}).then(function(){document.getElementById('msg').innerText='✅ Saved! Sheet me check karo';});}
+showGrower();
+</script></body></html>
