@@ -5,48 +5,53 @@
 <body><h1>🍎 SAHEEM FRUIT</h1>
 <div class="box"><div class="tab"><button id="bG" class="active" onclick="setType('GROWER')">GROWER - Dena Hai</button><button id="bB" onclick="setType('BUYER')">BUYER - Lena Hai</button></div>
 <input type="date" id="date" onchange="localStorage.setItem('lastDate',this.value)">
-<input id="pname" placeholder="Grower Name">
+<input id="pname" placeholder="Party Name - jaise JSH, SAF" oninput="autoPhone()">
+<input id="pphone" placeholder="Party Mobile Number - jaise 9876543210" type="tel">
 <input id="item" placeholder="Item - jaise Aam, Kela">
 <input type="number" id="qty" placeholder="Quantity - Box Kitne?">
 <input type="number" id="rate" placeholder="Rate / Box - Rs">
 <input type="number" id="comm" placeholder="Commission / Box - Rs">
 <input type="number" id="pay" placeholder="Payment Diya - Rs">
 <button onclick="save()">SAVE ENTRY</button></div>
-<div class="box" style="margin-top:10px"><label>Party Select karo</label><select id="filter" onchange="show()"><option value="">-- Sabka Dikhao --</option></select><h3 id="total"></h3><button class="wa" onclick="shareWA()">📲 WhatsApp pe Share Karo</button></div>
+<div class="box" style="margin-top:10px"><label>Party Select karo</label><select id="filter" onchange="show()"><option value="">-- Sabka Dikhao --</option></select><h3 id="total"></h3><p id="pnum" style="font-weight:bold"></p><button class="wa" onclick="shareWA()">📲 Usi Party ko WhatsApp Karo</button></div>
 <div id="stmt" class="stmt" style="display:none"></div>
-<div style="overflow-x:auto"><table><thead><tr><th>Type</th><th>Date</th><th>Name</th><th>Item</th><th>Box</th><th>Rate</th><th>Comm/Box</th><th>Total</th><th>Comm</th><th>Advance/Payment</th><th>Balance</th><th>Del</th></tr></thead><tbody id="list"></tbody></table></div>
+<div style="overflow-x:auto"><table><thead><tr><th>Type</th><th>Date</th><th>Name</th><th>Number</th><th>Item</th><th>Box</th><th>Rate</th><th>Comm/Box</th><th>Total</th><th>Comm</th><th>Advance</th><th>Balance</th><th>Del</th></tr></thead><tbody id="list"></tbody></table></div>
 <script>
 let type='GROWER';
 let data=JSON.parse(localStorage.getItem('saheem2')||'[]');
+let phones=JSON.parse(localStorage.getItem('saheem_phones')||'{}');
 function el(id){return document.getElementById(id)}
 el('date').value=localStorage.getItem('lastDate')||new Date().toISOString().slice(0,10);
+function autoPhone(){let n=el('pname').value.trim(); if(phones[n]) el('pphone').value=phones[n];}
 function setType(t){type=t;el('bG').className=t=='GROWER'?'active':'';el('bB').className=t=='BUYER'?'active':'';el('pname').placeholder=t+' Name';el('pay').placeholder=t=='GROWER'?'Payment Diya - Rs':'Payment Mila (Advance) - Rs';show();}
 function save(){
-let n=el('pname').value.trim(),it=el('item').value.trim();
+let n=el('pname').value.trim(),it=el('item').value.trim(),ph=el('pphone').value.trim();
 let d=el('date').value;
 if(!d){alert('Date select karo!');return}
 if(!n||!it){alert('Naam aur Item likho!');return}
 let q=+el('qty').value||0,r=+el('rate').value||0,c=+el('comm').value||0,p=+el('pay').value||0;
 let total=q*r, ct=q*c, bal=type=='GROWER'?total-ct-p:total+ct-p;
-data.push({t:type,d:d,n,it,q,r,c,p,total,ct,bal});
+if(ph){phones[n]=ph; localStorage.setItem('saheem_phones',JSON.stringify(phones));}
+data.push({t:type,d:d,n,ph:ph||phones[n]||'',it,q,r,c,p,total,ct,bal});
 localStorage.setItem('saheem2',JSON.stringify(data));
 localStorage.setItem('lastDate',d);
 alert(type+' Save! Date: '+d+' Balance: '+bal);
-el('pname').value='';el('item').value='';el('qty').value='';el('rate').value='';el('comm').value='';el('pay').value='';show();
+el('pname').value='';el('pphone').value='';el('item').value='';el('qty').value='';el('rate').value='';el('comm').value='';el('pay').value='';show();
 }
 function show(){
 let f=el('filter').value;
 let names=[...new Set(data.map(x=>x.n))];
 el('filter').innerHTML='<option value="">-- Sabka Dikhao --</option>'+names.map(x=>`<option ${x==f?'selected':''}>${x}</option>`).join('');
 let rows=data.filter(x=>!f||x.n==f);
-el('list').innerHTML=rows.map((x,i)=>`<tr><td>${x.t}</td><td>${x.d||'--'}</td><td>${x.n}</td><td>${x.it}</td><td>${x.q}</td><td>${x.r}</td><td>${x.c}</td><td>${x.total}</td><td>${x.ct}</td><td>${x.p}</td><td><b>${x.bal}</b></td><td><button onclick="del(${data.indexOf(x)})">X</button></td></tr>`).join('');
+el('list').innerHTML=rows.map((x,i)=>`<tr><td>${x.t}</td><td>${x.d||'--'}</td><td>${x.n}</td><td>${x.ph||phones[x.n]||''}</td><td>${x.it}</td><td>${x.q}</td><td>${x.r}</td><td>${x.c}</td><td>${x.total}</td><td>${x.ct}</td><td>${x.p}</td><td><b>${x.bal}</b></td><td><button onclick="del(${data.indexOf(x)})">X</button></td></tr>`).join('');
 let gBal=rows.filter(x=>x.t=='GROWER').reduce((a,x)=>a+x.bal,0);
 let bBal=rows.filter(x=>x.t=='BUYER').reduce((a,x)=>a+x.bal,0);
 el('total').innerText='Grower ko Dena: Rs '+gBal+' | Buyer se Lena: Rs '+bBal;
+el('pnum').innerText=f?('📞 '+f+' ka Number: '+(phones[f]||rows[0]?.ph||'Number Save nahi hai - Entry me Number daalo')):'';
 if(f){
 let run=0, totSale=0, totComm=0, totAdv=0;
-let txt='🍎 SAHEEM FRUIT - STATEMENT\nParty: '+f+'\n------------------------\n';
-rows.forEach(x=>{run+=x.bal; totSale+=x.total; totComm+=x.ct; totAdv+=x.p; txt+=x.d+' | '+x.it+' | '+x.q+' Box x '+x.r+' = '+x.total+' | Comm '+x.ct+' | Advance '+x.p+' | Is Entry ka Balance '+x.bal+' | Total Baaki '+run+'\n';});
+let txt='🍎 SAHEEM FRUIT - STATEMENT\nParty: '+f+'\nNumber: '+(phones[f]||rows[0]?.ph||'')+'\n------------------------\n';
+rows.forEach(x=>{run+=x.bal; totSale+=x.total; totComm+=x.ct; totAdv+=x.p; txt+=x.d+' | '+x.it+' | '+x.q+' Box x '+x.r+' = '+x.total+' | Comm '+x.ct+' | Advance '+x.p+' | Balance '+x.bal+' | Total Baaki '+run+'\n';});
 txt+='------------------------\nTotal Sale: '+totSale+'\nTotal Commission: '+totComm+'\nTotal Advance: '+totAdv+'\nFINAL BALANCE: '+run+(run>0?(rows[0].t=='BUYER'?' (Lena Baaki)':' (Dena Baaki)'):' (CLEAR ✅)');
 el('stmt').style.display='block'; el('stmt').innerText=txt;
 } else {el('stmt').style.display='none';}
@@ -54,8 +59,11 @@ el('stmt').style.display='block'; el('stmt').innerText=txt;
 function shareWA(){
 let f=el('filter').value;
 if(!f){alert('Pehle Party ka Naam Select karo!');return}
+let num=phones[f]||data.find(x=>x.n==f)?.ph||'';
 let txt=el('stmt').innerText;
-window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');
+if(!num){let n2=prompt(f+' ka Mobile Number daalo (10 digit):'); if(!n2) return; num=n2; phones[f]=n2; localStorage.setItem('saheem_phones',JSON.stringify(phones)); show();}
+num=num.replace(/\D/g,''); if(num.length==10) num='91'+num;
+window.open('https://wa.me/'+num+'?text='+encodeURIComponent(txt),'_blank');
 }
 function del(i){if(confirm('Delete kare?')){data.splice(i,1);localStorage.setItem('saheem2',JSON.stringify(data));show();}}
 setType('GROWER');show();
