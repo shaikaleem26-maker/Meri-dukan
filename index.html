@@ -5,7 +5,7 @@
 <body><h1>🍎 SAHEEM FRUIT</h1>
 <div class="box"><div class="tab"><button id="bG" class="active" onclick="setType('GROWER')">GROWER - Dena Hai</button><button id="bB" onclick="setType('BUYER')">BUYER - Lena Hai</button></div>
 <input type="date" id="date">
-<input id="name" placeholder="Grower Name">
+<input id="pname" placeholder="Grower Name">
 <input id="item" placeholder="Item - jaise Aam, Kela">
 <input type="number" id="qty" placeholder="Quantity - Box Kitne?">
 <input type="number" id="rate" placeholder="Rate / Box - Rs">
@@ -17,28 +17,29 @@
 <script>
 let type='GROWER';
 let data=JSON.parse(localStorage.getItem('saheem2')||'[]');
-document.getElementById('date').value=new Date().toISOString().slice(0,10);
-function setType(t){type=t;bG.className=t=='GROWER'?'active':'';bB.className=t=='BUYER'?'active':'';name.placeholder=t+' Name';pay.placeholder=t=='GROWER'?'Payment Diya - Rs':'Payment Mila - Rs';show();}
+function el(id){return document.getElementById(id)}
+el('date').value=new Date().toISOString().slice(0,10);
+function setType(t){type=t;el('bG').className=t=='GROWER'?'active':'';el('bB').className=t=='BUYER'?'active':'';el('pname').placeholder=t+' Name';el('pay').placeholder=t=='GROWER'?'Payment Diya - Rs':'Payment Mila - Rs';show();}
 function save(){
-let n=name.value.trim(),it=item.value.trim();
+let n=el('pname').value.trim(),it=el('item').value.trim();
 if(!n||!it){alert('Naam aur Item likho!');return}
-let q=+qty.value||0,r=+rate.value||0,c=+comm.value||0,p=+pay.value||0;
+let q=+el('qty').value||0,r=+el('rate').value||0,c=+el('comm').value||0,p=+el('pay').value||0;
 let total=q*r, ct=q*c, bal=type=='GROWER'?total-ct-p:total+ct-p;
-data.push({t:type,d:date.value,n,it,q,r,c,p,total,ct,bal});
+data.push({t:type,d:el('date').value,n,it,q,r,c,p,total,ct,bal});
 localStorage.setItem('saheem2',JSON.stringify(data));
 alert(type+' Save! Balance: '+bal);
-name.value='';item.value='';qty.value='';rate.value='';comm.value='';pay.value='';show();
+el('pname').value='';el('item').value='';el('qty').value='';el('rate').value='';el('comm').value='';el('pay').value='';show();
 }
 function show(){
-let f=filter.value;
+let f=el('filter').value;
 let names=[...new Set(data.map(x=>x.n))];
-filter.innerHTML='<option value="">-- Sabka Dikhao --</option>'+names.map(x=>`<option ${x==f?'selected':''}>${x}</option>`).join('');
+el('filter').innerHTML='<option value="">-- Sabka Dikhao --</option>'+names.map(x=>`<option ${x==f?'selected':''}>${x}</option>`).join('');
 let rows=data.filter(x=>!f||x.n==f);
-list.innerHTML=rows.map((x,i)=>`<tr><td>${x.t}</td><td>${x.d}</td><td>${x.n}</td><td>${x.it}</td><td>${x.q}</td><td>${x.r}</td><td>${x.c}</td><td>${x.total}</td><td>${x.ct}</td><td>${x.p}</td><td><b>${x.bal}</b></td><td><button onclick="del(${data.indexOf(x)})">X</button></td></tr>`).join('');
+el('list').innerHTML=rows.map((x,i)=>`<tr><td>${x.t}</td><td>${x.d}</td><td>${x.n}</td><td>${x.it}</td><td>${x.q}</td><td>${x.r}</td><td>${x.c}</td><td>${x.total}</td><td>${x.ct}</td><td>${x.p}</td><td><b>${x.bal}</b></td><td><button onclick="del(${data.indexOf(x)})">X</button></td></tr>`).join('');
 let gBal=rows.filter(x=>x.t=='GROWER').reduce((a,x)=>a+x.bal,0);
 let bBal=rows.filter(x=>x.t=='BUYER').reduce((a,x)=>a+x.bal,0);
-total.innerText='Grower ko Dena: Rs '+gBal+' | Buyer se Lena: Rs '+bBal;
+el('total').innerText='Grower ko Dena: Rs '+gBal+' | Buyer se Lena: Rs '+bBal;
 }
 function del(i){if(confirm('Delete kare?')){data.splice(i,1);localStorage.setItem('saheem2',JSON.stringify(data));show();}}
-show();
+setType('GROWER');show();
 </script></body></html>
