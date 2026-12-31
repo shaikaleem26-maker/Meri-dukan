@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SAHEEM FRUIT</title>
-<style>body{font-family:sans-serif;padding:12px;background:#f6f6f6}h1{text-align:center}input,select{width:100%;padding:10px;margin:5px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}button{width:100%;padding:12px;background:#16a34a;color:#fff;border:0;border-radius:8px;font-size:16px}table{width:100%;background:#fff;border-collapse:collapse;margin-top:12px;font-size:13px}th,td{border:1px solid #ddd;padding:6px;text-align:center}.box{background:#fff;padding:12px;border-radius:10px}.tab{display:flex;gap:8px}.tab button{padding:10px}.active{background:#111!important}.wa{background:#25D366!important;margin-top:8px}</style></head>
+<style>body{font-family:sans-serif;padding:12px;background:#f6f6f6}h1{text-align:center}input,select{width:100%;padding:10px;margin:5px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}button{width:100%;padding:12px;background:#16a34a;color:#fff;border:0;border-radius:8px;font-size:16px}table{width:100%;background:#fff;border-collapse:collapse;margin-top:12px;font-size:13px}th,td{border:1px solid #ddd;padding:6px;text-align:center}.box{background:#fff;padding:12px;border-radius:10px}.tab{display:flex;gap:8px}.tab button{padding:10px}.active{background:#111!important}.wa{background:#25D366!important;margin-top:8px}.stmt{background:#fff;padding:12px;border-radius:10px;margin-top:10px;white-space:pre-wrap;font-size:14px;line-height:1.6}</style></head>
 <body><h1>🍎 SAHEEM FRUIT</h1>
 <div class="box"><div class="tab"><button id="bG" class="active" onclick="setType('GROWER')">GROWER - Dena Hai</button><button id="bB" onclick="setType('BUYER')">BUYER - Lena Hai</button></div>
 <input type="date" id="date">
@@ -12,14 +12,15 @@
 <input type="number" id="comm" placeholder="Commission / Box - Rs">
 <input type="number" id="pay" placeholder="Payment Diya - Rs">
 <button onclick="save()">SAVE ENTRY</button></div>
-<div class="box" style="margin-top:10px"><label>Naam Select karo</label><select id="filter" onchange="show()"><option value="">-- Sabka Dikhao --</option></select><h3 id="total"></h3><button class="wa" onclick="shareWA()">📲 WhatsApp pe Share Karo</button></div>
-<div style="overflow-x:auto"><table><thead><tr><th>Type</th><th>Date</th><th>Name</th><th>Item</th><th>Box</th><th>Rate</th><th>Comm/Box</th><th>Total</th><th>Comm</th><th>Payment</th><th>Balance</th><th>Del</th></tr></thead><tbody id="list"></tbody></table></div>
+<div class="box" style="margin-top:10px"><label>Party Select karo - Uska Pura Hisab Dekhne ke liye</label><select id="filter" onchange="show()"><option value="">-- Sabka Dikhao --</option></select><h3 id="total"></h3><button class="wa" onclick="shareWA()">📲 WhatsApp pe Share Karo</button></div>
+<div id="stmt" class="stmt" style="display:none"></div>
+<div style="overflow-x:auto"><table><thead><tr><th>Type</th><th>Date</th><th>Name</th><th>Item</th><th>Box</th><th>Rate</th><th>Comm/Box</th><th>Total</th><th>Comm</th><th>Advance/Payment</th><th>Balance</th><th>Del</th></tr></thead><tbody id="list"></tbody></table></div>
 <script>
 let type='GROWER';
 let data=JSON.parse(localStorage.getItem('saheem2')||'[]');
 function el(id){return document.getElementById(id)}
 el('date').value=new Date().toISOString().slice(0,10);
-function setType(t){type=t;el('bG').className=t=='GROWER'?'active':'';el('bB').className=t=='BUYER'?'active':'';el('pname').placeholder=t+' Name';el('pay').placeholder=t=='GROWER'?'Payment Diya - Rs':'Payment Mila - Rs';show();}
+function setType(t){type=t;el('bG').className=t=='GROWER'?'active':'';el('bB').className=t=='BUYER'?'active':'';el('pname').placeholder=t+' Name';el('pay').placeholder=t=='GROWER'?'Payment Diya - Rs':'Payment Mila (Advance) - Rs';show();}
 function save(){
 let n=el('pname').value.trim(),it=el('item').value.trim();
 if(!n||!it){alert('Naam aur Item likho!');return}
@@ -39,19 +40,19 @@ el('list').innerHTML=rows.map((x,i)=>`<tr><td>${x.t}</td><td>${x.d}</td><td>${x.
 let gBal=rows.filter(x=>x.t=='GROWER').reduce((a,x)=>a+x.bal,0);
 let bBal=rows.filter(x=>x.t=='BUYER').reduce((a,x)=>a+x.bal,0);
 el('total').innerText='Grower ko Dena: Rs '+gBal+' | Buyer se Lena: Rs '+bBal;
+if(f){
+let run=0, totSale=0, totComm=0, totAdv=0;
+let txt='🍎 SAHEEM FRUIT - STATEMENT\nParty: '+f+'\n------------------------\n';
+rows.forEach(x=>{run+=x.bal; totSale+=x.total; totComm+=x.ct; totAdv+=x.p; txt+=x.d+' | '+x.it+' | '+x.q+' Box x '+x.r+' = '+x.total+' | Comm '+x.ct+' | Advance '+x.p+' | Is Entry ka Balance '+x.bal+' | Total Baaki '+run+'\n';});
+txt+='------------------------\nTotal Sale: '+totSale+'\nTotal Commission: '+totComm+'\nTotal Advance Mila/Diya: '+totAdv+'\nFINAL BALANCE: '+run+(run>0?(rows[0].t=='BUYER'?' (Lena Baaki)':' (Dena Baaki)'):' (CLEAR ✅)');
+el('stmt').style.display='block'; el('stmt').innerText=txt;
+} else {el('stmt').style.display='none';}
 }
 function shareWA(){
 let f=el('filter').value;
-if(!f){alert('Pehle Upar se Party ka Naam Select karo!');return}
-let rows=data.filter(x=>x.n==f);
-let msg='🍎 *SAHEEM FRUIT - Hisab*%0A%0A*Party:* '+f+'%0A----------------%0A';
-rows.forEach(x=>{msg+=x.d+' | '+x.it+' | '+x.q+' Box x '+x.r+' = '+x.total+' | Comm '+x.ct+' | Payment '+x.p+' | Balance '+x.bal+'%0A'});
-let gBal=rows.filter(x=>x.t=='GROWER').reduce((a,x)=>a+x.bal,0);
-let bBal=rows.filter(x=>x.t=='BUYER').reduce((a,x)=>a+x.bal,0);
-if(gBal>0) msg+='%0A*Grower ko Dena Baaki: Rs '+gBal+'*';
-if(bBal>0) msg+='%0A*Buyer se Lena Baaki: Rs '+bBal+'*';
-if(gBal==0 && bBal==0) msg+='%0A*Hisab CLEAR Hai ✅*';
-window.open('https://wa.me/?text='+msg,'_blank');
+if(!f){alert('Pehle Party ka Naam Select karo!');return}
+let txt=el('stmt').innerText;
+window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');
 }
 function del(i){if(confirm('Delete kare?')){data.splice(i,1);localStorage.setItem('saheem2',JSON.stringify(data));show();}}
 setType('GROWER');show();
