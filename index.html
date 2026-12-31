@@ -1,47 +1,44 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SAHEEM FRUIT</title>
-<style>body{font-family:sans-serif;padding:12px;background:#f6f6f6}h1{text-align:center}input,select{width:100%;padding:10px;margin:5px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}button{width:100%;padding:12px;background:#16a34a;color:#fff;border:0;border-radius:8px;font-size:16px}table{width:100%;background:#fff;border-collapse:collapse;margin-top:12px;font-size:13px}th,td{border:1px solid #ddd;padding:6px;text-align:center}.box{background:#fff;padding:12px;border-radius:10px}</style></head>
+<style>body{font-family:sans-serif;padding:12px;background:#f6f6f6}h1{text-align:center}input,select{width:100%;padding:10px;margin:5px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}button{width:100%;padding:12px;background:#16a34a;color:#fff;border:0;border-radius:8px;font-size:16px}table{width:100%;background:#fff;border-collapse:collapse;margin-top:12px;font-size:13px}th,td{border:1px solid #ddd;padding:6px;text-align:center}.box{background:#fff;padding:12px;border-radius:10px}.tab{display:flex;gap:8px}.tab button{padding:10px}.active{background:#111!important}</style></head>
 <body><h1>🍎 SAHEEM FRUIT</h1>
-<div class="box">
+<div class="box"><div class="tab"><button id="bG" class="active" onclick="setType('GROWER')">GROWER - Dena Hai</button><button id="bB" onclick="setType('BUYER')">BUYER - Lena Hai</button></div>
 <input type="date" id="date">
-<input id="grower" placeholder="Grower / Buyer Name - jaise SAF">
+<input id="name" placeholder="Grower Name">
 <input id="item" placeholder="Item - jaise Aam, Kela">
 <input type="number" id="qty" placeholder="Quantity - Box Kitne?">
 <input type="number" id="rate" placeholder="Rate / Box - Rs">
 <input type="number" id="comm" placeholder="Commission / Box - Rs">
-<input type="number" id="pay" placeholder="Payment Mila - Rs">
-<button onclick="save()">SAVE ENTRY</button>
-</div>
-<div class="box" style="margin-top:10px">
-<label>Grower Select karo - Uska Sara Hisab Dekho</label>
-<select id="filter" onchange="show()"><option value="">-- Sabka Dikhao --</option></select>
-<h3 id="total"></h3>
-</div>
-<div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Grower</th><th>Item</th><th>Box</th><th>Rate</th><th>Comm/Box</th><th>Total</th><th>Comm Total</th><th>Payment</th><th>Balance</th><th>Del</th></tr></thead><tbody id="list"></tbody></table></div>
+<input type="number" id="pay" placeholder="Payment Diya - Rs">
+<button onclick="save()">SAVE ENTRY</button></div>
+<div class="box" style="margin-top:10px"><label>Naam Select karo</label><select id="filter" onchange="show()"><option value="">-- Sabka Dikhao --</option></select><h3 id="total"></h3></div>
+<div style="overflow-x:auto"><table><thead><tr><th>Type</th><th>Date</th><th>Name</th><th>Item</th><th>Box</th><th>Rate</th><th>Comm/Box</th><th>Total</th><th>Comm</th><th>Payment</th><th>Balance</th><th>Del</th></tr></thead><tbody id="list"></tbody></table></div>
 <script>
-let data=JSON.parse(localStorage.getItem('saheem')||'[]');
+let type='GROWER';
+let data=JSON.parse(localStorage.getItem('saheem2')||'[]');
 document.getElementById('date').value=new Date().toISOString().slice(0,10);
+function setType(t){type=t;bG.className=t=='GROWER'?'active':'';bB.className=t=='BUYER'?'active':'';name.placeholder=t+' Name';pay.placeholder=t=='GROWER'?'Payment Diya - Rs':'Payment Mila - Rs';show();}
 function save(){
-let g=grower.value.trim(),it=item.value.trim();
-if(!g||!it){alert('Grower aur Item likho!');return}
+let n=name.value.trim(),it=item.value.trim();
+if(!n||!it){alert('Naam aur Item likho!');return}
 let q=+qty.value||0,r=+rate.value||0,c=+comm.value||0,p=+pay.value||0;
-let total=q*r, ct=q*c, bal=total-ct-p;
-data.push({d:date.value,g,it,q,r,c,p,total,ct,bal});
-localStorage.setItem('saheem',JSON.stringify(data));
-alert('Save ho gaya! Balance: '+bal);
-grower.value='';item.value='';qty.value='';rate.value='';comm.value='';pay.value='';
-show();
+let total=q*r, ct=q*c, bal=type=='GROWER'?total-ct-p:total+ct-p;
+data.push({t:type,d:date.value,n,it,q,r,c,p,total,ct,bal});
+localStorage.setItem('saheem2',JSON.stringify(data));
+alert(type+' Save! Balance: '+bal);
+name.value='';item.value='';qty.value='';rate.value='';comm.value='';pay.value='';show();
 }
 function show(){
 let f=filter.value;
-let growers=[...new Set(data.map(x=>x.g))];
-filter.innerHTML='<option value="">-- Sabka Dikhao --</option>'+growers.map(x=>`<option ${x==f?'selected':''}>${x}</option>`).join('');
-let rows=data.filter(x=>!f||x.g==f);
-list.innerHTML=rows.map((x,i)=>`<tr><td>${x.d}</td><td>${x.g}</td><td>${x.it}</td><td>${x.q}</td><td>${x.r}</td><td>${x.c}</td><td>${x.total}</td><td>${x.ct}</td><td>${x.p}</td><td><b>${x.bal}</b></td><td><button onclick="del(${data.indexOf(x)})">X</button></td></tr>`).join('');
-let tb=rows.reduce((a,x)=>a+x.bal,0), tp=rows.reduce((a,x)=>a+x.p,0);
-total.innerText=(f?f+' ka ':'Total ')+'Balance: Rs '+tb+' | Payment Mila: Rs '+tp;
+let names=[...new Set(data.map(x=>x.n))];
+filter.innerHTML='<option value="">-- Sabka Dikhao --</option>'+names.map(x=>`<option ${x==f?'selected':''}>${x}</option>`).join('');
+let rows=data.filter(x=>!f||x.n==f);
+list.innerHTML=rows.map((x,i)=>`<tr><td>${x.t}</td><td>${x.d}</td><td>${x.n}</td><td>${x.it}</td><td>${x.q}</td><td>${x.r}</td><td>${x.c}</td><td>${x.total}</td><td>${x.ct}</td><td>${x.p}</td><td><b>${x.bal}</b></td><td><button onclick="del(${data.indexOf(x)})">X</button></td></tr>`).join('');
+let gBal=rows.filter(x=>x.t=='GROWER').reduce((a,x)=>a+x.bal,0);
+let bBal=rows.filter(x=>x.t=='BUYER').reduce((a,x)=>a+x.bal,0);
+total.innerText='Grower ko Dena: Rs '+gBal+' | Buyer se Lena: Rs '+bBal;
 }
-function del(i){if(confirm('Delete kare?')){data.splice(i,1);localStorage.setItem('saheem',JSON.stringify(data));show();}}
+function del(i){if(confirm('Delete kare?')){data.splice(i,1);localStorage.setItem('saheem2',JSON.stringify(data));show();}}
 show();
 </script></body></html>
